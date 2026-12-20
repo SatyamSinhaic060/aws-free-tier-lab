@@ -115,6 +115,8 @@ variable "enable_swf" {
   default     = false
 }
 
+# Doc-only toggle: aws_simpledb_domain was removed in AWS provider v6.0
+# tflint-ignore: terraform_unused_declarations
 variable "enable_simpledb" {
   description = "Enable optional legacy Amazon SimpleDB note/placeholder (check modern provider support)."
   type        = bool
