@@ -1,0 +1,33 @@
+# Local Terraform directories and state files (never commit state!)
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Local variable files that may hold personal email addresses or overrides
+terraform.tfvars
+*.auto.tfvars
+*.auto.tfvars.json
+
+# Saved plans and temporary artifacts
+tfplan
+*.tfplan
+*.zip
+
+# Override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI config & OS/editor noise
+.terraformrc
+terraform.rc
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/

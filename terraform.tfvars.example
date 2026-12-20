@@ -1,0 +1,57 @@
+# Copy this file to `terraform.tfvars` (which is gitignored) and customize locally.
+# Never commit real emails, account IDs, tokens, or passwords to Git.
+
+# --- Region & Naming ---
+aws_region   = "ap-southeast-2" # Switch to "ap-south-1" for Mumbai if desired
+project_name = "aws-free-tier-lab"
+environment  = "lab"
+
+# --- AWS Budgets Alerts ---
+# Leave blank ("") to skip email subscriptions (recommended for CI/CD).
+budget_alert_email             = ""
+monthly_free_tier_tripwire_usd = 1
+monthly_credit_budget_usd      = 25
+
+# --- Layer 1: Always-Free Core (near $0/month) ---
+enable_core_security  = true
+enable_networking     = true
+enable_serverless_bus = true
+enable_devops_edge    = true
+
+# --- Layer 1 Optional Sub-Toggles (kept false to avoid surprises) ---
+enable_kms_cmk            = false
+enable_vpc_flow_logs      = false
+enable_dynamodb_pitr      = false
+enable_codepipeline       = false # Uses V1 when enabled (1 free active V1 pipeline/mo)
+enable_amplify            = false
+enable_swf                = false
+enable_simpledb           = false
+enable_managed_prometheus = false
+
+# --- CloudTrail ---
+cloudtrail_is_multi_region = true  # Management events only; 1 trail is Always Free
+cloudtrail_force_destroy   = false # Keep false for safety; set true only to tear down non-empty log bucket
+edge_s3_force_destroy      = false # Keep false for safety; set true only to empty static/pipeline buckets on teardown
+
+# --- Existing SSM Instance Profile (semgrep-lab baseline) ---
+existing_ssm_instance_profile_name = "Terraform"
+create_ssm_instance_profile        = false
+
+# --- Layer 2: On-Demand Credit Labs (ALL false by default!) ---
+enable_ec2_ssm                   = false # Public subnet + temp Public IPv4 when enable_nat = false
+enable_eks                       = false # ~$73/mo control plane + nodes; set enable_nat = true for private nodes
+eks_kubernetes_version           = "1.36" # Standard Support until Aug 2, 2027 (no $0.50/hr Extended surcharge)
+eks_node_instance_type           = "t3.small" # 11 pods/node (vs only 4 on t3.micro)
+eks_endpoint_public_access       = false
+eks_endpoint_public_access_cidrs = []    # Put your own /32 IP only if enabling public kubectl from WSL
+enable_nat                 = false # ~$36+/mo incl. Elastic IP
+enable_alb                 = false # ~$18+/mo + LCU
+alb_allowed_cidrs          = []    # Put your own /32 IP (e.g. ["203.0.113.10/32"]) when testing ALB
+enable_data_ai_lab         = false
+enable_rds                 = false # ~$17-$20/mo (set TF_VAR_rds_master_password when true)
+enable_elasticache         = false # ~$17/mo (Valkey 8.1)
+enable_api_gateway         = false
+enable_route53_zone        = false # $0.50/mo fixed if kept > 12 hours
+route53_domain_name        = "lab.internal.example"
+enable_bedrock_iam         = false # $0 policy; billed per token invoked
+bedrock_allowed_model_arns = []    # Override with explicit foundation-model/inference-profile ARNs

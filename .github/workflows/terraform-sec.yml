@@ -1,0 +1,68 @@
+name: Terraform Security & Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-scan:
+    name: fmt, validate, TFLint, Checkov, Trivy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ">=1.11.0"
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Init (offline backend)
+        run: terraform init -backend=false
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Set up TFLint
+        uses: terraform-linters/setup-tflint@v4
+
+      - name: Run TFLint
+        run: |
+          tflint --init
+          tflint --recursive
+
+      - name: Set up Python for Checkov
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install and run Checkov
+        # Note: Without --download-external-modules, Checkov scans the caller block
+        # for terraform-aws-modules/eks/aws rather than upstream module internals.
+        run: |
+          pip install --no-cache-dir checkov
+          checkov -d . --framework terraform --skip-download --quiet --compact
+
+      - name: Install Trivy CLI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget apt-transport-https gnupg
+          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" | sudo tee /etc/apt/sources.list.d/trivy.list
+          sudo apt-get update
+          sudo apt-get install -y trivy
+
+      - name: Run Trivy (default flags)
+        run: trivy config --skip-dirs .terraform --ignorefile .trivyignore --exit-code 1 .
+
+      - name: Run Trivy (Layer 2 modules toggled ON via ci-scan.tfvars)
+        run: trivy config --skip-dirs .terraform --ignorefile .trivyignore --tf-vars .github/ci-scan.tfvars --exit-code 1 .

@@ -1,0 +1,44 @@
+# Intentional 2026 AWS Free Plan cost trade-offs (verified in local scans).
+# Do NOT add blanket severities or unrelated rules here.
+
+# modules/core_security & modules/devops_edge: S3 access logging disabled to avoid extra S3 log storage charges
+AVD-AWS-0089
+
+# modules/core_security: CloudTrail CloudWatch Logs delivery disabled to stay inside the 5 GB/mo CW Logs free tier
+AVD-AWS-0162
+
+# modules/networking: VPC Flow Logs gated off (enable_vpc_flow_logs = false) to avoid CW Logs ingestion costs
+AVD-AWS-0178
+
+# modules/serverless_bus: DynamoDB PITR gated off (enable_dynamodb_pitr = false) to stay strictly Always Free
+AVD-AWS-0024
+
+# modules/devops_edge: Paid CloudFront WAFv2 excluded (console $0/mo flat-rate Free plan option noted in docs)
+AVD-AWS-0011
+
+# modules/devops_edge: CloudFront access logging disabled to avoid extra S3 log storage charges
+AVD-AWS-0010
+
+# modules/ec2_ssm: Unrestricted 0.0.0.0/0 egress intentionally pinned to TCP 443 only for SSM & OS updates (avoids paid Interface VPC Endpoints)
+AVD-AWS-0104
+
+# modules/data_ai_lab: Ephemeral lab RDS DB uses 1-day backup retention
+AVD-AWS-0077
+
+# modules/data_ai_lab: RDS Performance Insights omitted to keep lab monitoring minimal
+AVD-AWS-0133
+
+# modules/data_ai_lab: RDS deletion_protection = false required for clean lab teardown (matches CKV_AWS_293)
+AVD-AWS-0177
+
+# modules/nat_alb: Internet-facing ALB is intentional and gated by zero-trust default alb_allowed_cidrs = []
+AVD-AWS-0053
+
+# modules/nat_alb: HTTP port 80 fixed-response placeholder (no custom domain/ACM cert; matches CKV_AWS_2 / CKV_AWS_103)
+AVD-AWS-0054
+
+# modules/eks_lab: controllerManager & scheduler logs omitted to stay lean on CloudWatch Free Tier (audit/api/authenticator enabled)
+AVD-AWS-0038
+
+# modules/eks_lab: EKS secrets KMS CMK gated behind enable_kms_cmk = false to avoid $1/mo CMK cost
+AVD-AWS-0039
