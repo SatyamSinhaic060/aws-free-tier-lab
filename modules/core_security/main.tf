@@ -107,7 +107,7 @@ resource "aws_cloudwatch_log_group" "core_security" {
 
 resource "aws_ssm_parameter" "lab_environment" {
   #checkov:skip=CKV_AWS_337:Uses free AWS-managed alias/aws/ssm key by default unless enable_kms_cmk is enabled to avoid ~$1/mo CMK cost
-  name        = "/${var.project_name}/config/environment"
+  name        = "/lab/${var.project_name}/config/environment"
   description = "Active lab environment label (Standard tier, non-secret; encrypted with free alias/aws/ssm)."
   type        = "SecureString"
   tier        = "Standard"
@@ -117,7 +117,7 @@ resource "aws_ssm_parameter" "lab_environment" {
 
 resource "aws_ssm_parameter" "lab_security_baseline" {
   #checkov:skip=CKV_AWS_337:Uses free AWS-managed alias/aws/ssm key by default unless enable_kms_cmk is enabled to avoid ~$1/mo CMK cost
-  name        = "/${var.project_name}/config/security-baseline"
+  name        = "/lab/${var.project_name}/config/security-baseline"
   description = "Summary of enforced baseline controls for this lab (Standard tier, non-secret; encrypted with free alias/aws/ssm)."
   type        = "SecureString"
   tier        = "Standard"
